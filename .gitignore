@@ -1,10 +1,33 @@
 # Python-generated files
 __pycache__/
+*.py[codz]
+*$py.class
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
+.coverage
 
-# Virtual environments
-.venv
+# Byte-compiled / optimized / DLL files
+__pycache__/
+
+# Ambientes Virtuais (Virtual Environments)
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook (checkpoints e arquivos temporários)
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# VS Code (ignora tudo na pasta .vscode, EXCETO o settings.json)
+.vscode/*
+!.vscode/settings.json
+
+# Arquivos de Sistema Operacional (Linux / macOS / Windows)
+.DS_Store
+Thumbs.db
+*~
