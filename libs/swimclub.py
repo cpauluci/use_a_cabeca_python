@@ -1,7 +1,12 @@
 import statistics as st
+import os
+from libs import hfpy_utils
 
 # constante do diretorio com os arquivos para processar
 FOLDER = "swimdata/"
+
+# constante do diretorio onde serao salvos os arquivo bar charts html
+CHARTS = "charts/"
 
 # 1 _ na frente do nome da func significa que eh de uso interno.
 # 2 __ na frente do nome da func significa que n deve ser usado de maneira nenhuma
@@ -59,13 +64,62 @@ def _average_from_hundreadths(nums: list[int]) -> float:
 def _converts_average_to_times_str(num: float) -> str:
     time_str = ""
     if num > 0:
-        seconds_str, hundreadths_str = str(round(num / 100, 2)).split(".")
+        # utilizando especificadores de formato de string com 2 casas decimais (:.2f) com f-strings
+        # voltado a formatcao do dado
+        seconds_str, hundreadths_str = f"{(num / 100):.2f}".split(".")
+        print(seconds_str, hundreadths_str)
         minutes = int(seconds_str) // 60
         seconds = int(seconds_str) - minutes * 60
-        return str(minutes) + ":" + str(seconds) + "." + hundreadths_str
+        # especificador de formato "0>2" instrui a f-string para preencher a esquerda o valor "seconds" com zero se necessario
+        time_str = f"{minutes}:{seconds:0>2}.{hundreadths_str}"
 
     return time_str
 
+
+def produce_bar_chart(fn):
+    """Given the name of a swimmer's file, produce a HTML/SVG-based bar charts.
+
+    Save the chart to the CHARTS folder. Return the path to the bar chart file.
+    """
+    swimmer, age, distance, stroke, times, average, converts = read_swim_data((fn))
+    from_max = max(converts)
+
+    # html title
+    title = f"{swimmer} (Under {age}) {distance} {stroke}"
+    
+    header = f"""<!DOCTYPE html>
+<html>
+    <head>
+        <title>{title}</title>
+    </head>
+    <body>
+        <h3>{title}</h3>"""
+    
+    # html body
+    body = ""
+    for n, t in enumerate(times):
+        bar_width = hfpy_utils.convert2range(converts[n], 0, from_max, 0, 350)
+        body += f"""
+        <svg height="30" width="400">
+            <rect height="30" width="{bar_width}" style="fill:rgb(0,0,255);" />
+        </svg>{t}<br />"""
+
+    # html footer
+    footer = f"""
+        <p>Average time: {average}</p>
+    </body>
+</html>"""
+
+    # page html
+    page = f"{header}{body}{footer}"
+    save_to = f"charts/{fn.replace(".txt", ".html")}"
+
+    # grava os dados no arquivo
+    with open(save_to, "w") as sf:
+        print(page, file=sf)
+
+    # retorna o local do arquivo gerado
+    return save_to
 
 def read_swim_data(filename):
     # """ esse tipo de comentario eh conhecido como docstring no py
@@ -85,4 +139,18 @@ def read_swim_data(filename):
     average = _average_from_hundreadths(converts)
     average_str = _converts_average_to_times_str(average)
 
-    return swimmer, age, distance, stroke, times_str, average_str # Returned as a tuple.
+    # reverter as listas para ficar na ordem que o cliente quer
+    times_str.reverse()
+    converts.reverse()
+
+    return swimmer, age, distance, stroke, times_str, average_str, converts # Returned as a tuple.
+
+def list_file_names_from_path(path):
+    """Return file names from a given path.
+
+    List all files from a given path.
+    Will be ignored file like '.DS_Store'.
+    """
+    swim_files = os.listdir(path)
+    swim_files.remove(".DS_Store")
+    return swim_files # Returned the list of file's name from given path.
