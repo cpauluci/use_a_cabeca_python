@@ -67,11 +67,11 @@ def _converts_average_to_times_str(num: float) -> str:
         # utilizando especificadores de formato de string com 2 casas decimais (:.2f) com f-strings
         # voltado a formatcao do dado
         seconds_str, hundreadths_str = f"{(num / 100):.2f}".split(".")
-        print(seconds_str, hundreadths_str)
+        # print(seconds_str, hundreadths_str)
         minutes = int(seconds_str) // 60
         seconds = int(seconds_str) - minutes * 60
         # especificador de formato "0>2" instrui a f-string para preencher a esquerda o valor "seconds" com zero se necessario
-        time_str = f"{minutes}:{seconds:0>2}.{hundreadths_str}"
+        time_str = f"{minutes:0>2}:{seconds:0>2}.{hundreadths_str}"
 
     return time_str
 
