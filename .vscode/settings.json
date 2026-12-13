@@ -1,3 +1,9 @@
 {
-    "jupyter.notebookFileRoot": "${workspaceFolder}"
+    "jupyter.notebookFileRoot": "${workspaceFolder}",
+     "files.associations": {
+            "**/templates/**/*.html": "jinja-html"
+        },
+        "emmet.includeLanguages": {
+            "jinja-html": "html"
+        }
 }
