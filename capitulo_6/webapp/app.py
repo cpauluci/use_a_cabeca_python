@@ -32,7 +32,7 @@ def index():
     # retorna quando a func index eh chamada
     return render_template(
         "index.html",
-        title="Welcome to the Swimclub system",
+        title="Welcome to Swimclub",
     )
 
 # popula o session com os dados dos swimmers
