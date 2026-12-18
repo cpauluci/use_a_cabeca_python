@@ -1,6 +1,7 @@
 import statistics as st
 import os
 import hfpy_utils
+import json
 
 # diretorio base onde este modulo esta localizado
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +19,9 @@ FOLDER = os.path.join(BASE_DIR, "swimdata") + os.sep
 
 # constante do diretorio onde serao salvos os arquivo bar charts html
 CHARTS = "charts/"
+
+# constante do nome do arquivo onde reside os dados records a serem adicionados ao grafico
+JSONDATA = os.path.join(BASE_DIR, "records.json")
 
 # 1 _ na frente do nome da func significa que eh de uso interno.
 # 2 __ na frente do nome da func significa que n deve ser usado de maneira nenhuma
@@ -117,8 +121,16 @@ def produce_bar_chart(fn, location=CHARTS):
         </svg>{t}<br />"""
 
     # html footer
+    with open(JSONDATA) as jf:
+        records = json.load(jf)
+    COURSES = ("LC Men", "LC Women", "SC Men", "SC Women")
+    times_records = []
+    for course in COURSES:
+        times_records.append(records[course][event_lookup(fn)])
+
     footer = f"""
         <p>Average time: {average}</p>
+        <p>M: {times_records[0]} ({times_records[2]})<br />W: {times_records[1]} ({times_records[3]})</p>
     </body>
 </html>"""
 
@@ -193,3 +205,20 @@ def list_files_from_swimmer(swimmer_name):
     if swimmer_name not in swimmers:
         return []
     return swimmers[swimmer_name]
+
+def event_lookup(event):
+    """Convert from filenames to dictionary keys.
+    
+    Given an event descriptor (the name of a swimmer's file), convert
+    the descriptor into lookup key which can be used with the "records"
+    dictionary.
+    """
+    conversions = {
+        "Free": "freestyle",
+        "Back": "backstroke",
+        "Breast": "breaststroke",
+        "Fly": "butterfly",
+        "IM": "individual medley",
+    }
+    *_, distance, stroke = event.removesuffix(".txt").split("-")
+    return f"{distance.replace("m", " m")} {conversions[stroke]}"
